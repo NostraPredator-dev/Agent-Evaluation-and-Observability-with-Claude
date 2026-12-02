@@ -6,11 +6,11 @@ For each system, one deliberate input or configuration perturbation was executed
 
 ## System 1 — validated, routed pipeline
 
-- **Change:** Ran `tests/test_us01_retry.py` to exercise null required fields and missing-source escalation behavior.
-- **Command:** `.venv/bin/pytest tests/test_us01_retry.py -v`
-- **Expected:** Null and missing-source cases would pass, halt immediately, and avoid silent acceptance or unbounded retries.
-- **Actual:** `test_ac_01_04_missing_source_halts_immediately PASSED`; 14 tests passed in 3.09s. Output saved to `evidence/System 1/perturbation_retry.txt`.
-- **Comparison:** This targeted run differs from the full `tests/test_us04_routing.py` routing baseline by isolating retry and missing-source escalation. It confirms a required missing source produces immediate halting.
+- **Change:** Copied `POL-2025-001.txt` to a temporary input and removed only the `Total Policy Premium` line from its `PREMIUM SUMMARY`. The original policy was left unchanged.
+- **Command:** From `04-hitl-routing/solution`, ran `policy-extractor extract data/policies/POL-2025-001.txt --policy-id POL-2025-001` and ran the same `extract` command against the altered copy stored under `tmp/` with `--policy-id POL-2025-001-PERTURBATED`.
+- **Expected:** The original should extract the stated premium. The altered copy should return a `missing_source` escalation for `premium_amount` rather than infer a value; the validator should escalate after the first response without retrying.
+- **Actual:** `evidence/System 1/extract_original_POL-2025-001.txt` returned `"kind": "extraction"` and `"premium_amount": 1847.62`. `evidence/System 1/extract_perturbated_no_premium.txt` returned `"kind": "escalation"`, `"field": "premium_amount"`, `"category": "missing_source"`, and `"detected_pattern": "premium_amount_absent"`. Each output contains one HTTP POST with status `200 OK`, so each run made **1 API call** (2 calls across the pair).
+- **Comparison:** The clean input produced the source-stated premium in one call. Removing that one line changed the result to a missing-source escalation in one call, with no retry and no invented premium. The previous pytest citation was an existing test, not this learner-made perturbation.
 
 ---
 

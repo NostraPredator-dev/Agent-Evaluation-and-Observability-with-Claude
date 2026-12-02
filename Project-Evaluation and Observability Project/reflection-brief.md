@@ -16,7 +16,7 @@
 | OS & version | `Linux` (`workspace` container in `code-server`; see `environment.txt`) |
 | Python version | `Python 3.13.0` (from `pytest.txt` header; also in `environment.txt`) |
 | Date run | `2026-12-02` (see `environment.txt`) |
-| Ran any system live? (which) | No — ran offline (`--mode replay`, `--offline`, and `pytest` suites) |
+| Ran any system live? (which) | Yes — System 1 policy pipeline; reviewer model changed to `claude-sonnet-5` |
 
 ---
 
@@ -30,9 +30,9 @@
 
 **1a. Retry boundary.** From your perturbation run (a required field removed), paste the escalation record. How many API calls did the system make, and why is retrying a futile case worse than escalating it?
 
-> `tests/test_us01_retry.py::test_ac_01_04_missing_source_halts_immediately PASSED [ 78%]` (`evidence/System 1/perturbation_retry.txt`)
+> The perturbed run returned `"kind": "escalation"`, `"policy_id": "POL-2025-001-PERTURBATED"`, `"field": "premium_amount"`, `"category": "missing_source"`, and `"detected_pattern": "premium_amount_absent"` (`evidence/System 1/extract_perturbated_no_premium.txt`). The reason says the source does not contain the premium and that retry is futile.
 >
-> In the offline/retry run (`evidence/System 1/perturbation_retry.txt`), missing-source cases halt immediately rather than enter a retry loop. The run made `0` live API calls. Retrying an input that lacks required source data wastes tokens, latency, and rate-limit quota, whereas early escalation sends the defect to a deterministic check or human reviewer.
+> The perturbed and unperturbed runs each made **1 API call** (one successful HTTP POST each). The unperturbed policy extracted `"premium_amount": 1847.62` (`evidence/System 1/extract_original_POL-2025-001.txt`). Removing the only stated premium caused immediate escalation rather than a retry; retrying cannot recover information absent from the source and would waste tokens and latency.
 
 **1b. Reading the router.** Pick one `human_review` record from your routing output. Which of the three signals (confidence, reviewer, integration) sent it to a human? If you had trusted the model's confidence alone, what would have happened?
 
