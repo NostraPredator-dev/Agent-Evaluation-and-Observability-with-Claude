@@ -1,0 +1,3 @@
+Date: 2026-12-02
+OS: Linux dc35dd4219b81347fd2d4d92b08d9f9728aa2be5-944fdd45d-sqnsm 6.6.97+ #1 SMP Fri Aug 22 11:53:37 UTC 2025 x86_64 GNU/Linux
+Python: Python 3.13.0
